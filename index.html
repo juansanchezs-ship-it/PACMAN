@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mini Pac-Man</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      background-color: #111;
+      color: #fff;
+    }
+
+    #game {
+      display: grid;
+      grid-template-columns: repeat(10, 40px);
+      grid-template-rows: repeat(10, 40px);
+      gap: 2px;
+      margin: 20px auto;
+      width: fit-content;
+    }
+
+    .cell {
+      width: 40px;
+      height: 40px;
+      background-color: black;
+      border: 1px solid #222;
+      position: relative;
+    }
+
+    .wall {
+      background-color: #333;
+    }
+
+    .point::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: yellow;
+      border-radius: 50%;
+      position: absolute;
+      top: 16px;
+      left: 16px;
+    }
+
+    .pacman {
+      background-color: yellow;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+  <h1>Mini Pac-Man</h1>
+  <div id="game"></div>
+  <p>Puntaje: <span id="score">0</span></p>
+
+  <script>
+    const grid = document.getElementById('game');
+    const scoreDisplay = document.getElementById('score');
+    const width = 10;
+    let score = 0;
+    let pacmanIndex = 11;
+
+    const layout = [
+      1,1,1,1,1,1,1,1,1,1,
+      1,0,0,0,0,0,0,0,0,1,
+      1,0,1,1,1,0,1,1,0,1,
+      1,0,1,0,1,0,0,1,0,1,
+      1,0,1,0,0,0,1,1,0,1,
+      1,0,1,1,1,0,0,0,0,1,
+      1,0,0,0,1,0,1,1,0,1,
+      1,0,1,0,1,0,1,0,0,1,
+      1,0,0,0,0,0,0,0,0,1,
+      1,1,1,1,1,1,1,1,1,1,
+    ];
+
+    const cells = [];
+
+    function createBoard() {
+      for (let i = 0; i < layout.length; i++) {
+        const cell = document.createElement('div');
+        cell.classList.add('cell');
+
+        if (layout[i] === 1) {
+          cell.classList.add('wall');
+        } else {
+          cell.classList.add('point');
+        }
+
+        grid.appendChild(cell);
+        cells.push(cell);
+      }
+
+      cells[pacmanIndex].classList.add('pacman');
+    }
+
+    function movePacman(e) {
+      cells[pacmanIndex].classList.remove('pacman');
+
+      switch (e.key) {
+        case 'ArrowLeft':
+          if (
+            pacmanIndex % width !== 0 &&
+            !cells[pacmanIndex - 1].classList.contains('wall')
+          ) pacmanIndex -= 1;
+          break;
+        case 'ArrowUp':
+          if (
+            pacmanIndex - width >= 0 &&
+            !cells[pacmanIndex - width].classList.contains('wall')
+          ) pacmanIndex -= width;
+          break;
+        case 'ArrowRight':
+          if (
+            pacmanIndex % width < width - 1 &&
+            !cells[pacmanIndex + 1].classList.contains('wall')
+          ) pacmanIndex += 1;
+          break;
+        case 'ArrowDown':
+          if (
+            pacmanIndex + width < width * width &&
+            !cells[pacmanIndex + width].classList.contains('wall')
+          ) pacmanIndex += width;
+          break;
+      }
+
+      eatPoint();
+      cells[pacmanIndex].classList.add('pacman');
+    }
+
+    function eatPoint() {
+      if (cells[pacmanIndex].classList.contains('point')) {
+        cells[pacmanIndex].classList.remove('point');
+        score++;
+        scoreDisplay.textContent = score;
+      }
+    }
+
+    createBoard();
+    document.addEventListener('keydown', movePacman);
+  </script>
+</body>
+</html>
